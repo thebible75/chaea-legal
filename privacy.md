@@ -28,7 +28,8 @@ This Policy explains how ChaeA Chat handles user data.
 | `ACCESS_NETWORK_STATE` | Detect connectivity for accurate error messages |
 | `POST_NOTIFICATIONS` (Android 13+) | Show a notification when a background streaming response completes |
 | `RECORD_AUDIO` | Active only when you tap the microphone button. Voice input is processed by the Android system SpeechRecognizer (see §3-4) |
-| `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_DATA_SYNC` | Keep the network connection alive while the app may be backgrounded, so that the streamed LLM response is fully synced into the local DB. Stopped immediately on completion / cancellation |
+| `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_DATA_SYNC` | Keep the connection alive while the app may be backgrounded, so that the streamed LLM response is fully synced into the local DB and an on-device model file the user selects finishes downloading. Stopped immediately on completion / cancellation |
+| `READ_CALENDAR` / `WRITE_CALENDAR` | Used only when the user asks in chat to look up or add an event. Requested on first use; everything else keeps working if denied (see §3-6) |
 
 ## 3. Outbound Data
 The App transmits data only in the following cases. Each destination is set explicitly by the user.
@@ -62,6 +63,15 @@ The App transmits data only in the following cases. Each destination is set expl
 - Downloaded model files are stored inside the app's private storage (`filesDir/models/`) and removed when the app is uninstalled.
 - **Inference (chat) itself runs 100% on your phone.** Your chat messages are not transmitted off the device.
 - If you do not want any model download, simply don't create an "On-Device" profile.
+
+### 3-6. Calendar (only when you grant permission and ask to look up or add an event)
+- When you ask in chat about your schedule or ask to add an event, the app reads only the events needed for that request from the calendar you selected on your device, or adds the new event there.
+- Event details read this way are sent only to **the LLM server you registered** (or processed by the on-device model in an On-Device profile). They are never sent to the app developer.
+- You can revoke calendar permission at any time in Android settings; everything else keeps working.
+
+### 3-7. MCP servers (only servers you register yourself)
+- When the model calls a tool on an MCP (Model Context Protocol) server you registered, the arguments that tool needs (such as part of your question) are sent to that server.
+- Data handling on that server follows its operator's policy. The app developer does not operate or proxy these servers.
 
 ## 4. Local Data Storage
 All data lives on your device only.
@@ -129,4 +139,4 @@ For privacy-related questions:
 
 ---
 
-**Effective Date**: 2026-05-08
+**Effective Date**: 2026-12-25
